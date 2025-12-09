@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />１
+  <title>Lite Quiz</title>
+  <style>
+    body { font-family: sans-serif; background: #f5f5f5; padding: 20px; }
+    main { background: rgb(115, 229, 255); max-width: 500px; margin: auto; padding: 20px; border-radius: 10px; }
+    h1 { text-align: center; }
+    .question-box { margin-bottom: 20px; }
+    .answers label { display: block; margin-bottom: 8px; cursor: pointer; }
+    button { padding: 10px 15px; margin-right: 5px; cursor: pointer; }
+    #result { text-align: center; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Mini Quiz</h1>
+
+    <section id="start">
+      <p>EZ Quiz</p>
+      <button id="startBtn">Start</button>
+    </section>
+
+    <section id="quiz" hidden>
+      <div class="question-box">
+        <p><strong id="qText"></strong></p>
+        <div id="answers" class="answers"></div>
+      </div>
+      <button id="nextBtn">Next</button>
+    </section>
+
+    <section id="result" hidden>
+      <h2>Result</h2>
+      <p>スコア：<span id="score">0</span> 点</p>
+      <button id="saveBtn">Save highscore</button>
+      <button id="restartBtn">try again</button>
+
+      <h3>High score</h3>
+      <ol id="highList"></ol>
+      <button id="clearBtn">Delete</button>
+    </section>
+  </main>
+
+  <script>
+const questions = [
+  {
+    text: "What is the southernmost island in Japan?",
+    choices: ["Okinotorishima", "Yonaguni Island", "Minamidaito Island"],
+    correct: 0   // 沖ノ鳥島
+  },
+  {
+    text: "How many times larger is Japan's EEZ compared to its land area?",
+    choices: ["3", "7", "12"],
+    correct: 2   // 12倍
+  },
+  {
+    text: "What is the northernmost island in Japan?",
+    choices: ["Hokkaido", "Etorofu Island", "Rishiri Island"],
+    correct: 1   // 択捉島
+  }
+];
+
+    const start = document.getElementById("start");
+    const quiz = document.getElementById("quiz");
+    const result = document.getElementById("result");
+
+    const qText = document.getElementById("qText");
+    const answersDiv = document.getElementById("answers");
+
+    const scoreEl = document.getElementById("score");
+    const highList = document.getElementById("highList");
+
+    let index = 0;
+    let score = 0;
+
+    function showQuestion() {
+      const q = questions[index];
+      qText.textContent = q.text;
+      answersDiv.innerHTML = "";
+
+      q.choices.forEach((c, i) => {
+        const label = document.createElement("label");
+        label.innerHTML = `<input type="radio" name="ans" value="${i}"> ${c}`;
+        answersDiv.appendChild(label);
+      });
+    }
+
+    document.getElementById("startBtn").onclick = () => {
+      start.hidden = true;
+      quiz.hidden = false;
+      showQuestion();
+    };
+
+    document.getElementById("nextBtn").onclick = () => {
+      const picked = document.querySelector("input[name='ans']:checked");
+      if (!picked) return alert("答えを選んでください");
+
+      if (Number(picked.value) === questions[index].correct) {
+        score += 10;
+      }
+
+      index++;
+
+      if (index < questions.length) {
+        showQuestion();
+      } else {
+        quiz.hidden = true;
+        result.hidden = false;
+        scoreEl.textContent = score;
+        loadScores();
+      }
+    };
+
+    // ===== Highscore functions =====
+    const KEY = "quiz-lite-scores";
+
+    function loadScores() {
+      highList.innerHTML = "";
+      const data = JSON.parse(localStorage.getItem(KEY) || "[]");
+      data.forEach(s => {
+        const li = document.createElement("li");
+        li.textContent = `${s.name} - ${s.score}`;
+        highList.appendChild(li);
+      });
+    }
+
+    document.getElementById("saveBtn").onclick = () => {
+      const name = prompt("名前を入力");
+      if (!name) return;
+
+      const data = JSON.parse(localStorage.getItem(KEY) || "[]");
+      data.push({ name, score });
+      data.sort((a,b) => b.score - a.score);
+      localStorage.setItem(KEY, JSON.stringify(data));
+      loadScores();
+    };
+
+    document.getElementById("clearBtn").onclick = () => {
+      localStorage.removeItem(KEY);
+      loadScores();
+    };
+
+    document.getElementById("restartBtn").onclick = () => {
+      location.reload();
+    };
+  </script>
+</body>
+</html>
